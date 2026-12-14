@@ -94,6 +94,13 @@ python -m pytest -q tests
 ```
 Os testes também rodam automaticamente no GitHub Actions a cada push.
 
+## Possíveis usos da nossa API
+
+Por seguir o padrão RESTful com respostas em JSON e documentação interativa via OpenAPI 3 e Swagger UI, nossa API permite que diferentes aplicações consumam e alimentem dados escolares sem depender exclusivamente da interface web principal. Na prática, essa integração resolve problemas reais tanto para famílias quanto para instituições e negócios da área educacional:
+
+* **Escolas particulares de pequeno e médio porte ou cursos preparatórios:** Instituições locais que controlam boletins em planilhas isoladas ou enviam avisos manualmente em grupos de mensagens, gerando retrabalho e até falhas de comunicação. Ao integrar a secretaria à API, a escola pode cadastrar alunos e turmas, registrar disciplinas e lançar notas bimestrais em um único fluxo, disponibilizando o boletim com cálculo automático de médias e o calendário institucional com apenas um software.
+* **Automação de atendimento e alertas para pais e responsáveis (pessoas físicas):** Pais com rotina de trabalho intensa ou acesso limitado a navegadores podem receber informações acadêmicas diretamente no celular. Um chatbot de WhatsApp ou Telegram, por exemplo, pode consultar periodicamente o endpoint `GET /api/alunos/{id}/boletim` e `GET /api/eventos` para notificar automaticamente os responsáveis sempre que uma nova nota for lançada, quando a média bimestral ficar abaixo do esperado ou às vésperas de reuniões e avaliações escolares.
+
 ## Importância do projeto físico de banco de dados
 O projeto físico de banco de dados se refere à etapa de implantação do modelo lógico em um SGDB (Sistema de Gerenciamento de Banco de Dados) específico. É a etapa em que construímos a estrutura que ficará responsável pelo armazenamento e gerenciamento dos dados do projeto.
 
