@@ -27,3 +27,6 @@ jobs:
 
       - name: build check
         run: python -m compileall app/
+
+      - name: testes da API
+        run: python -m pytest -q tests

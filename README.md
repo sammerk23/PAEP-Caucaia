@@ -32,6 +32,68 @@ Através do painel, pais e responsáveis ficam melhor informados e capacitados p
 - __Facilitação da comunicação__: 
 Através do painel de acompanhamento escolar, os pais podem centralizar e contribuir para uma comunicação direta com a escola.
 
+## API REST
+
+A API é feita em **Flask** e documentada com **OpenAPI 3 + Swagger UI**. Os dados ficam em memória (seguem os campos de `banco de dados/tabelas.sql`) e são reiniciados quando o servidor reinicia.
+
+### Como executar
+```bash
+pip install -r requirements.txt
+python run.py            # servidor em http://127.0.0.1:5000
+```
+
+### Documentação interativa
+- Swagger UI: http://127.0.0.1:5000/api/docs (permite testar cada rota pelo navegador)
+- Especificação OpenAPI (JSON): http://127.0.0.1:5000/api/openapi.json
+
+### Rotas
+| Método | Rota | Função |
+|---|---|---|
+| GET | `/api/alunos` | Lista alunos (filtro opcional `?id_turma=`) |
+| POST | `/api/alunos` | Cadastra aluno |
+| GET | `/api/alunos/{id}` | Busca aluno |
+| PUT | `/api/alunos/{id}` | Atualiza aluno |
+| DELETE | `/api/alunos/{id}` | Remove aluno e suas notas |
+| GET / POST | `/api/disciplinas` | Lista / cadastra disciplinas |
+| POST | `/api/notas` | Lança nota (0 a 10, bimestre 1 a 4) |
+| GET | `/api/alunos/{id}/boletim` | Notas e média por disciplina |
+| GET / POST | `/api/eventos` | Lista (ordenado por data) / cria eventos do calendário |
+| DELETE | `/api/eventos/{id}` | Remove evento |
+
+Erros retornam JSON `{"erro": "mensagem"}` com os códigos 400 (dados inválidos), 404 (não encontrado) ou 409 (duplicado).
+
+### Exemplos de uso
+```bash
+# Cadastrar aluno
+curl -X POST http://127.0.0.1:5000/api/alunos -H "Content-Type: application/json" \
+  -d '{"nome":"Maria Silva","email":"maria@escola.com","matricula":20260001,"data_nascimento":"2012-05-14"}'
+```
+Resposta `201`:
+```json
+{"id_aluno":1,"nome":"Maria Silva","email":"maria@escola.com","matricula":20260001,"data_nascimento":"2012-05-14","id_turma":null}
+```
+```bash
+# Cadastrar disciplina e lançar nota
+curl -X POST http://127.0.0.1:5000/api/disciplinas -H "Content-Type: application/json" \
+  -d '{"nome":"Matemática","codigo":"MAT01","carga_horaria":80}'
+curl -X POST http://127.0.0.1:5000/api/notas -H "Content-Type: application/json" \
+  -d '{"id_aluno":1,"id_disciplina":1,"valor":8.5,"bimestre":1}'
+
+# Consultar boletim
+curl http://127.0.0.1:5000/api/alunos/1/boletim
+```
+Resposta `200`:
+```json
+{"aluno":"Maria Silva","boletim":[{"disciplina":"Matemática","notas":[{"bimestre":1,"valor":8.5}],"media":8.5}]}
+```
+Erro (`404`): `{"erro":"Aluno não encontrado"}`
+
+### Como testar
+```bash
+python -m pytest -q tests
+```
+Os testes também rodam automaticamente no GitHub Actions a cada push.
+
 ## Importância do projeto físico de banco de dados
 O projeto físico de banco de dados se refere à etapa de implantação do modelo lógico em um SGDB (Sistema de Gerenciamento de Banco de Dados) específico. É a etapa em que construímos a estrutura que ficará responsável pelo armazenamento e gerenciamento dos dados do projeto.
 
